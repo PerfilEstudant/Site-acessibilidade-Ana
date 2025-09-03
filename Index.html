@@ -1,1 +1,420 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sabores & Afetos — Meu Universo na Culinária</title>
+  <meta name="description" content="Site de culinária com introdução à profissão, paixão pela gastronomia, informações sobre culinárias típicas e tendências atuais. Inclui botão de acessibilidade." />
+  <style>
+    :root{
+      /* Cores Google */
+      --g-blue: #4285F4;
+      --g-red: #DB4437;
+      --g-yellow: #F4B400;
+      --g-green: #0F9D58;
+
+      --bg: #ffffff;
+      --text: #222222;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+
+      --radius: 18px;
+      --pad: 1.25rem;
+      --transition: 220ms ease;
+
+      --font-size: 100%; /* será alterada pela acessibilidade */
+      --line: 1.6;
+      --letter: 0;
+    }
+
+    /* Alto contraste */
+    .high-contrast{
+      --bg: #0b0b0b;
+      --text: #f0f0f0;
+      --muted: #c9c9c9;
+      --card: #121212;
+      --border: #2a2a2a;
+      --shadow: none;
+    }
+
+    /* Modo daltonismo (usa padrões + sublinhados) */
+    .cb-friendly a{ text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Tipografia ampliada */
+    .font-plus{ --font-size: 112%; }
+    .font-plus-plus{ --font-size: 125%; }
+
+    /* Legibilidade extra */
+    .readable{ --line: 1.9; --letter: .2px; }
+
+    html{ scroll-behavior: smooth; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: var(--bg); color: var(--text);
+      font-size: var(--font-size); line-height: var(--line); letter-spacing: var(--letter);
+    }
+
+    .container{ max-width: 1100px; margin-inline:auto; padding: 0 1rem; }
+
+    .skip{
+      position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;
+    }
+    .skip:focus{ left: 1rem; top: 1rem; width:auto; height:auto; padding:.5rem .75rem; background: var(--g-yellow); color:#111; border-radius: .5rem; z-index:9999; }
+
+    header{
+      position: sticky; top:0; z-index:50; backdrop-filter: blur(8px);
+      background: color-mix(in hsl, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand{ display:flex; align-items:center; gap:.6rem; padding:.9rem 0; }
+    .logo{
+      width: 42px; height:42px; border-radius:50%;
+      background: conic-gradient(from 210deg, var(--g-blue), var(--g-green), var(--g-yellow), var(--g-red), var(--g-blue));
+      box-shadow: 0 6px 18px rgba(66,133,244,.25);
+    }
+    nav a{ color: var(--muted); text-decoration:none; margin-left: 1rem; font-weight:600; }
+    nav a:focus, nav a:hover{ color: var(--g-blue); }
+
+    .hero{ padding: 3rem 0 2rem; }
+    .hero-wrap{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items:center; }
+    .hero h1{ font-size: clamp(2rem, 4vw, 3rem); margin:0 0 .5rem; }
+    .hero p{ font-size: 1.1rem; color: var(--muted); }
+    .chip-row{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+    .chip{ display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .7rem; border-radius:999px; border:1px solid var(--border); box-shadow: var(--shadow); background:var(--card); }
+    .dot{ width:.6rem; height:.6rem; border-radius:50%; }
+
+    .card-grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap:1rem; }
+    .card{ grid-column: span 12; background: var(--card); border:1px solid var(--border); border-radius: var(--radius); padding: var(--pad); box-shadow: var(--shadow); transition: transform var(--transition), box-shadow var(--transition); }
+    .card:hover{ transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,0,0,.12); }
+
+    @media (min-width: 768px){
+      .card{ grid-column: span 6; }
+    }
+    @media (min-width: 1024px){
+      .card{ grid-column: span 4; }
+    }
+
+    .section{ padding: 2rem 0; }
+    .section h2{ font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 1rem; }
+    .section p.lead{ color: var(--muted); margin-top: -.3rem; }
+
+    .tag{ display:inline-block; padding:.25rem .6rem; border-radius:999px; font-size:.8rem; font-weight:700; color:#111; }
+    .tag.br{ background: var(--g-yellow); }
+    .tag.world{ background: var(--g-blue); color:#fff; }
+
+    .grid-2{ display:grid; gap:1rem; }
+    @media (min-width: 900px){ .grid-2{ grid-template-columns: 1fr 1fr; } }
+
+    footer{ margin-top: 2rem; padding: 2rem 0; border-top:1px solid var(--border); color: var(--muted); }
+
+    /* Botão Flutuante de Acessibilidade */
+    .fab{
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 99;
+      width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--g-blue), var(--g-green)); color:#fff; font-size: 1.35rem;
+      display:grid; place-items:center; box-shadow: 0 12px 30px rgba(66,133,244,.35);
+    }
+    .fab:focus{ outline: 3px solid var(--g-yellow); outline-offset: 2px; }
+
+    .a11y-panel{
+      position: fixed; right: 1rem; bottom: 5.5rem; z-index: 98; width: min(92vw, 340px);
+      background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
+      transform: translateY(10px); opacity: 0; pointer-events:none; transition: var(--transition);
+    }
+    .a11y-panel.open{ transform: translateY(0); opacity: 1; pointer-events:auto; }
+    .a11y-panel header{ display:flex; align-items:center; justify-content:space-between; padding:.75rem 1rem; border-bottom:1px solid var(--border); }
+    .a11y-panel h3{ margin:0; font-size:1rem; }
+    .a11y-panel .content{ padding: .75rem 1rem 1rem; display:grid; gap:.6rem; }
+    .btn-row{ display:flex; gap:.5rem; flex-wrap:wrap; }
+    .btn{
+      appearance:none; border:1px solid var(--border); background: var(--card); color: var(--text);
+      padding:.5rem .7rem; border-radius: .7rem; font-weight:600; cursor:pointer; transition: var(--transition);
+    }
+    .btn:hover, .btn:focus{ border-color: var(--g-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-blue), transparent 75%); }
+    .btn.primary{ background: var(--g-blue); color: #fff; border-color: transparent; }
+    .btn.warn{ background: var(--g-yellow); color:#111; border-color: transparent; }
+    .btn.outline-red{ border-color: var(--g-red); }
+
+    .kbd{ font: 600 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f4f6; padding:.15rem .45rem; border-radius: .4rem; border: 1px solid #e5e7eb; }
+
+    /* Ícones auxiliares simples */
+    .icon{ width:1em; height:1em; display:inline-block; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header>
+    <div class="container" role="navigation" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <strong>Sabores & Afetos</strong><br>
+          <small class="muted">Culinária com propósito e acessibilidade</small>
+        </div>
+        <nav style="margin-left:auto">
+          <a href="#profissao">Profissão</a>
+          <a href="#tipicas">Culinárias típicas</a>
+          <a href="#atuais">Tendências atuais</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="hero">
+      <div class="container hero-wrap">
+        <div>
+          <h1>Meu universo na culinária</h1>
+          <p>
+            A gastronomia é a minha profissão e também a minha linguagem de afeto. Cozinho para nutrir, contar histórias e celebrar culturas. 
+            Esse universo me fascina: da escolha ética dos ingredientes ao brilho no olhar de quem prova um prato feito com cuidado.
+          </p>
+          <div class="chip-row" aria-label="Pilares do projeto">
+            <span class="chip"><span class="dot" style="background:var(--g-blue)"></span> Técnica</span>
+            <span class="chip"><span class="dot" style="background:var(--g-red)"></span> Afeto</span>
+            <span class="chip"><span class="dot" style="background:var(--g-yellow)"></span> Cultura</span>
+            <span class="chip"><span class="dot" style="background:var(--g-green)"></span> Sustentabilidade</span>
+          </div>
+        </div>
+        <div class="card" role="img" aria-label="Pratos coloridos representando a diversidade culinária">
+          <div style="aspect-ratio: 4/3; border-radius: 12px; background: linear-gradient(135deg, var(--g-yellow), var(--g-red)); display:grid; place-items:center; color:#111; font-weight:800;">
+            <div style="text-align:center; padding:1rem;">
+              <div style="font-size:3rem;">🍲</div>
+              <div>Sabores que contam histórias</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profissao" class="section">
+      <div class="container grid-2">
+        <div class="card">
+          <h2>Profissão: cozinhar com propósito <span class="tag world" aria-label="Etiqueta">Carreira</span></h2>
+          <p>
+            Na cozinha profissional, disciplina e criatividade caminham juntas. Mise en place, técnicas de cocção, segurança alimentar e gestão de custos
+            são tão importantes quanto a pesquisa de sabores. Meu objetivo é unir técnica e consciência: valorizar produtores locais, reduzir desperdícios
+            e criar experiências que respeitem o tempo de cada ingrediente.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Paixão pela culinária <span class="tag br" aria-label="Etiqueta">Pessoal</span></h2>
+          <p>
+            Cozinhar é meu jeito de cuidar. Desde a infância, a mesa sempre foi encontro: aroma de alho e cebola, bolo no forno, risos.
+            Hoje, cada receita é um convite para viajar sem sair de casa — explorando temperos, texturas e memórias que aquecem.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tipicas" class="section">
+      <div class="container">
+        <h2>Culinárias típicas em destaque</h2>
+        <p class="lead">Sabores tradicionais que moldam nossa identidade.</p>
+        <div class="card-grid" role="list">
+          <article class="card" role="listitem">
+            <h3>Nordeste Brasileiro</h3>
+            <p>Rico em preparos com milho, mandioca e frutos do mar. Pratos como <em>baião de dois</em>, <em>acarajé</em> e <em>moqueca</em> valorizam dendê, coentro e pimentas.</p>
+          </article>
+          <article class="card" role="listitem">
+            <h3>Sudeste Brasileiro</h3>
+            <p>Da <em>feijoada</em> às massas italianas, mistura tradições indígenas, africanas e europeias. Afeto em forma de panela de ferro e fogão a lenha.</p>
+          </article>
+          <article class="card" role="listitem">
+            <h3>Sul Brasileiro</h3>
+            <p>Churrasco, <em>barreado</em> e influências germânicas/italianas. Valorização de defumações, conservas e queijos artesanais.</p>
+          </article>
+          <article class="card" role="listitem">
+            <h3>Norte Brasileiro</h3>
+            <p>Da Amazônia, ingredientes nativos como tucupi, jambu e açaí. Preparos únicos como <em>tacacá</em> e <em>pato no tucupi</em>.</p>
+          </article>
+          <article class="card" role="listitem">
+            <h3>Centro-Oeste Brasileiro</h3>
+            <p>O cerrado no prato: pequi, guariroba, <em>arroz com pequi</em> e peixes de água doce como pintado e pacu.</p>
+          </article>
+          <article class="card" role="listitem">
+            <h3>Portugal</h3>
+            <p>Bacalhau em técnicas variadas, caldos reconfortantes e doces conventuais. Harmonia entre mar e tradição.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="atuais" class="section">
+      <div class="container">
+        <h2>Tendências atuais</h2>
+        <p class="lead">O que está borbulhando no fogão do momento.</p>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Cozinha de desperdício zero</h3>
+            <p>Aproveitamento integral de alimentos: caldos com aparas, farofas com talos, chips de cascas. Bom para o planeta e para o sabor.</p>
+          </article>
+          <article class="card">
+            <h3>Fermentações e probióticos</h3>
+            <p>Kombucha, kefir, pães de longa fermentação e conservas caseiras. Complexidade e saúde em potes e frascos.</p>
+          </article>
+          <article class="card">
+            <h3>Plantas como protagonistas</h3>
+            <p>Pratos vegetais completos, com leguminosas, grãos ancestrais e técnicas de umami para profundidade de sabor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <div>© <span id="year"></span> Sabores & Afetos — feito com <span aria-hidden="true">💙</span> e acessibilidade.</div>
+        <div>Atalhos: abrir painel <span class="kbd">Alt</span> + <span class="kbd">A</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão de acessibilidade (fator principal) -->
+  <button id="a11yFab" class="fab" aria-label="Abrir painel de acessibilidade" aria-controls="a11yPanel" aria-expanded="false" accesskey="a" title="Acessibilidade (Alt+A)">♿</button>
+
+  <aside id="a11yPanel" class="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11yTitle">
+    <header>
+      <h3 id="a11yTitle">Acessibilidade</h3>
+      <button class="btn outline-red" id="closeA11y" aria-label="Fechar painel">Fechar</button>
+    </header>
+    <div class="content">
+      <div>
+        <strong>Tamanho do texto</strong>
+        <div class="btn-row">
+          <button class="btn" data-font="base">Padrão</button>
+          <button class="btn" data-font="plus">+</button>
+          <button class="btn" data-font="plusplus">++</button>
+        </div>
+      </div>
+      <div>
+        <strong>Legibilidade</strong>
+        <div class="btn-row">
+          <button class="btn" data-readable="on">Ativar</button>
+          <button class="btn" data-readable="off">Desativar</button>
+        </div>
+      </div>
+      <div>
+        <strong>Contraste</strong>
+        <div class="btn-row">
+          <button class="btn" data-contrast="on">Alto contraste</button>
+          <button class="btn" data-contrast="off">Normal</button>
+        </div>
+      </div>
+      <div>
+        <strong>Amigável para daltonismo</strong>
+        <div class="btn-row">
+          <button class="btn" data-cb="on">Ativar</button>
+          <button class="btn" data-cb="off">Desativar</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:space-between; margin-top:.25rem;">
+        <button class="btn warn" id="resetPrefs">Resetar preferências</button>
+        <button class="btn primary" id="savePrefs">Salvar preferências</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const body = document.body;
+    const fab = document.getElementById('a11yFab');
+    const panel = document.getElementById('a11yPanel');
+    const closeBtn = document.getElementById('closeA11y');
+    const year = document.getElementById('year');
+
+    year.textContent = new Date().getFullYear();
+
+    // Abrir/fechar painel
+    function togglePanel(force){
+      const willOpen = force ?? !panel.classList.contains('open');
+      panel.classList.toggle('open', willOpen);
+      fab.setAttribute('aria-expanded', String(willOpen));
+      panel.setAttribute('aria-modal', String(willOpen));
+      if(willOpen){
+        panel.querySelector('button')?.focus();
+      } else {
+        fab.focus();
+      }
+    }
+    fab.addEventListener('click', () => togglePanel());
+    closeBtn.addEventListener('click', () => togglePanel(false));
+
+    // Atalho Alt+A para abrir/fechar
+    window.addEventListener('keydown', (e)=>{
+      if(e.altKey && (e.key === 'a' || e.key === 'A')){
+        e.preventDefault(); togglePanel();
+      }
+    });
+
+    // Controles de fonte
+    document.querySelectorAll('[data-font]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        body.classList.remove('font-plus', 'font-plus-plus');
+        const val = btn.dataset.font;
+        if(val === 'plus') body.classList.add('font-plus');
+        if(val === 'plusplus') body.classList.add('font-plus-plus');
+      });
+    });
+
+    // Legibilidade
+    document.querySelectorAll('[data-readable]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        body.classList.toggle('readable', btn.dataset.readable === 'on');
+      });
+    });
+
+    // Contraste
+    document.querySelectorAll('[data-contrast]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        body.classList.toggle('high-contrast', btn.dataset.contrast === 'on');
+      });
+    });
+
+    // Daltonismo
+    document.querySelectorAll('[data-cb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        body.classList.toggle('cb-friendly', btn.dataset.cb === 'on');
+      });
+    });
+
+    // Persistência com localStorage
+    const PREF_KEY = 'a11y_prefs_v1';
+
+    function loadPrefs(){
+      try{
+        const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        if(p.font) body.classList.add(p.font);
+        if(p.readable) body.classList.toggle('readable', p.readable === true);
+        if(p.contrast) body.classList.toggle('high-contrast', p.contrast === true);
+        if(p.cb) body.classList.toggle('cb-friendly', p.cb === true);
+      }catch(e){/* noop */}
+    }
+
+    function currentPrefs(){
+      return {
+        font: body.classList.contains('font-plus-plus') ? 'font-plus-plus' : (body.classList.contains('font-plus') ? 'font-plus' : ''),
+        readable: body.classList.contains('readable'),
+        contrast: body.classList.contains('high-contrast'),
+        cb: body.classList.contains('cb-friendly')
+      }
+    }
+
+    document.getElementById('savePrefs').addEventListener('click', ()=>{
+      localStorage.setItem(PREF_KEY, JSON.stringify(currentPrefs()));
+      togglePanel(false);
+    });
+
+    document.getElementById('resetPrefs').addEventListener('click', ()=>{
+      localStorage.removeItem(PREF_KEY);
+      body.className = '';
+    });
+
+    loadPrefs();
+  </script>
+</body>
+</html>
 
